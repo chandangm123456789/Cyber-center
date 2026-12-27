@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Nexus — The Digital Command Center",
+  "description": "A futuristic, interactive simulated cybersecurity command center featuring live telemetry, an interactive terminal, animated network topology, Matrix rain canvas, and classified fictional dossiers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
