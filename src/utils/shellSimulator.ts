@@ -116,7 +116,7 @@ export function simulateShellCommand(
   const arg = parts.slice(1).join(' ');
 
   // Safety guard: explicitly block password extraction flags with educational guidance
-  if (lower.includes('key=clear') || lower.includes('dump') && lower.includes('password')) {
+  if (lower.includes('key=clear') || (lower.includes('dump') && lower.includes('password'))) {
     return {
       lines: [
         {
@@ -502,6 +502,60 @@ export function simulateShellCommand(
         { text: `${sampleHash}  ${file}  (educational demo hash)`, kind: 'accent' },
         { text: 'Compare hashes with the trusted publisher checksum to confirm integrity.', kind: 'system' },
       ],
+    };
+  }
+
+  if (cmd === 'chmod') {
+    const mode = parts[1];
+    const file = parts[2];
+    if (!mode || !file) {
+      return {
+        lines: [{ text: 'Usage: chmod <permissions> <filename>  (example: chmod 600 notes.txt)', kind: 'warning' }],
+        detectedError: 'Incomplete chmod arguments.',
+        hint: 'Specify a permission mode and virtual file, e.g., chmod 600 notes.txt',
+      };
+    }
+    if (!VIRTUAL_FILES[file]) {
+      return {
+        lines: [{ text: `chmod: cannot access '${file}': No such file in virtual lab`, kind: 'error' }],
+        detectedError: `File "${file}" not found.`,
+        hint: 'Run "ls -la" to inspect available sample files.',
+      };
+    }
+    return {
+      lines: [
+        { text: `Simulated permissions updated: ${file} -> mode ${mode}`, kind: 'accent' },
+        { text: 'Tip: 600 restricts a file to owner read/write only (principle of least privilege).', kind: 'system' },
+      ],
+    };
+  }
+
+  if (cmd === 'python' || cmd === 'python3') {
+    const script = parts[1] || '';
+    if (script === 'log_parser.py') {
+      return {
+        lines: [
+          { text: 'Running safe virtual script: log_parser.py', kind: 'system' },
+          { text: 'Found 2 warning entries to review.', kind: 'accent' },
+        ],
+      };
+    }
+    return {
+      lines: [
+        { text: 'Simulated Python 3.12 sandbox — try: python3 log_parser.py', kind: 'system' },
+      ],
+    };
+  }
+
+  if (cmd === 'echo') {
+    return {
+      lines: [{ text: arg || '', kind: 'output' }],
+    };
+  }
+
+  if (cmd === 'cd') {
+    return {
+      lines: [{ text: `Working directory remains ${shell === 'bash' ? '/home/student/cyber-lab' : 'C:\\Users\\Student'} (single-folder sandbox).`, kind: 'system' }],
     };
   }
 

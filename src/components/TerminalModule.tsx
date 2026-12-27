@@ -552,8 +552,8 @@ export function TerminalModule({
               </div>
               {activePlan.parts.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-3 border-t border-[var(--divider-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
-                  {activePlan.parts.map((p) => (
-                    <span key={p.token}>
+                  {activePlan.parts.map((p, idx) => (
+                    <span key={`${p.token}-${idx}`}>
                       <code className="font-mono-cyber font-semibold text-[var(--accent)]">{p.token}</code>: {p.explanation}
                     </span>
                   ))}

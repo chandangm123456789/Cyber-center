@@ -280,11 +280,16 @@ export function CyberAssistant({
           if (!line.startsWith('data:')) continue;
           const jsonStr = line.slice(5).trim();
           if (!jsonStr) continue;
-          const parsed = JSON.parse(jsonStr) as {
-            type?: string;
-            text?: string;
-            error?: string;
-          };
+          let parsed: { type?: string; text?: string; error?: string };
+          try {
+            parsed = JSON.parse(jsonStr) as {
+              type?: string;
+              text?: string;
+              error?: string;
+            };
+          } catch {
+            continue;
+          }
 
           if (parsed.type === 'delta' && parsed.text) {
             accumulated += parsed.text;
@@ -359,7 +364,11 @@ export function CyberAssistant({
         data.shell === 'cmd' || data.shell === 'powershell' || data.shell === 'bash'
           ? data.shell
           : genShell;
-      setGenPlan({ ...data, shell: normalizedShell });
+      setGenPlan({
+        ...data,
+        shell: normalizedShell,
+        parts: Array.isArray(data.parts) ? data.parts : [],
+      });
       onPlaySound('success');
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'Unable to generate command.');
@@ -753,8 +762,8 @@ export function CyberAssistant({
                     Part-by-Part Breakdown
                   </h4>
                   <ul className="mt-2.5 space-y-2 text-xs text-[var(--text-secondary)]">
-                    {genPlan.parts.map((part) => (
-                      <li key={part.token} className="flex items-start gap-2">
+                    {genPlan.parts.map((part, idx) => (
+                      <li key={`${part.token}-${idx}`} className="flex items-start gap-2">
                         <code className="shrink-0 rounded bg-[var(--accent-dim)] px-1.5 py-0.5 font-mono-cyber font-semibold text-[var(--accent)]">
                           {part.token}
                         </code>

@@ -628,12 +628,14 @@ export default function App() {
         if (prev.hardenedWifiIds.includes(apId)) return prev;
         return {
           ...prev,
-          xp: prev.xp + 35,
+          xp: prev.xp + 50,
           hardenedWifiIds: [...prev.hardenedWifiIds, apId],
         };
       });
+      triggerSound('success');
+      notify('Access Point Hardened', 'Simulated AP upgraded to WPA3-SAE (+50 XP).', 'success');
     },
-    [progress.hardenedWifiIds, updateProgressWithAchievements]
+    [progress.hardenedWifiIds, updateProgressWithAchievements, triggerSound, notify]
   );
 
   const handleCommandExecuted = useCallback(
